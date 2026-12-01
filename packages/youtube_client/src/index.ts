@@ -1,4 +1,3 @@
-import * as cheerio from "cheerio";
 import { EventEmitter } from "event_emitter";
 import type { Message } from "kit_models";
 import Innertube, { UniversalCache, YTNodes } from "youtubei.js";
@@ -9,135 +8,134 @@ interface YoutubeClientMessage {
 
 export class YoutubeClient extends EventEmitter<YoutubeClientMessage> {
   private _running = false;
-  private _channelHandler: string;
+  private readonly _channelHandler: string;
+  private _sharedInnertubePromise: Promise<Innertube> | null = null;
 
   constructor(channelHandler: string) {
     super();
     this._channelHandler = channelHandler;
   }
 
-  async getLiveChatId(): Promise<string | null> {
-    const liveId = await this._getliveId(this._channelHandler);
-    if (!liveId) {
-      return null;
-    }
-    return liveId;
+  getLiveChatId(): Promise<string | null> {
+    return this._getLiveId(this._channelHandler);
   }
 
   async startGetChat(liveId: string): Promise<void> {
     if (this._running) return;
     this._running = true;
 
-    const innertube = await Innertube.create({
-      cache: new UniversalCache(false),
-    });
-    const videoInfo = await innertube.getInfo(liveId);
-    const livechat = videoInfo.getLiveChat();
-    livechat.on("start", (initial) =>
-      console.log("youtube livechat started", initial),
-    );
-    livechat.on("chat-update", (action) => {
-      if (!action.is(YTNodes.AddChatItemAction)) {
-        return;
-      }
-      const item = action.as(YTNodes.AddChatItemAction).item;
-      if (!item) {
-        return;
-      }
+    try {
+      const innertube = await this._getSharedInnertube();
+      const videoInfo = await innertube.getInfo(liveId);
+      const livechat = videoInfo.getLiveChat();
+      livechat.on("start", (initial) =>
+        console.log("youtube livechat started", initial),
+      );
+      livechat.on("chat-update", (action) => {
+        if (!action.is(YTNodes.AddChatItemAction)) {
+          return;
+        }
+        const item = action.as(YTNodes.AddChatItemAction).item;
+        if (!item) {
+          return;
+        }
 
-      switch (item.type) {
-        case "LiveChatTextMessage":
-        case "LiveChatPaidMessage": {
-          const message = item.as(YTNodes.LiveChatTextMessage);
-          const userId = message.author.id;
-          const userName = message.author.name;
-          const content = message.message.text;
-          if (userId !== "UCSvjQBDgYDB5TGVmCZObcwA" && content) {
-            this.emit("onMessage", {
-              type: "comment",
-              label: "viewer",
-              site: "youtube",
-              username: userName,
-              rawUserId: userId,
-              hashedUserId: userId,
-              content,
-            });
-            console.log(`[YouTube] ${userName} (${userId}): ${content}`);
-            break;
+        switch (item.type) {
+          case "LiveChatTextMessage":
+          case "LiveChatPaidMessage": {
+            const message = item.as(YTNodes.LiveChatTextMessage);
+            const userId = message.author.id;
+            const userName = message.author.name;
+            const content = message.message.text;
+            if (userId !== "UCSvjQBDgYDB5TGVmCZObcwA" && content) {
+              this.emit("onMessage", {
+                type: "comment",
+                label: "viewer",
+                site: "youtube",
+                username: userName,
+                rawUserId: userId,
+                hashedUserId: userId,
+                content,
+              });
+              console.log(`[YouTube] ${userName} (${userId}): ${content}`);
+              break;
+            }
           }
         }
-      }
-    });
-    livechat.on("error", (err: unknown) => {
+      });
+      livechat.on("error", (err: unknown) => {
+        this.emit("onMessage", {
+          type: "error",
+          status: "serverFailedToGetYoutubeComment",
+          time: Date.now(),
+          message: `Youtube API Error :${err instanceof Error ? err.message : err}`,
+        });
+      });
+      livechat.on("end", () => console.log("livechat end"));
+
+      livechat.start();
+    } catch (error) {
+      this._running = false;
       this.emit("onMessage", {
         type: "error",
         status: "serverFailedToGetYoutubeComment",
         time: Date.now(),
-        message: `Youtube API Error :${err instanceof Error ? err.message : err}`,
+        message: `Youtube API Error :${error instanceof Error ? error.message : error}`,
       });
-    });
-    livechat.on("end", () => console.log("livechat end"));
-
-    livechat.start();
+    }
   }
 
   stopGetChat(): void {
     this._running = false;
   }
 
-  private async _getliveId(channelHandle: string): Promise<string | null> {
-    channelHandle = channelHandle.replace(/^@/, "");
-    const url = `https://www.youtube.com/@${channelHandle}/live`;
+  private _getSharedInnertube(): Promise<Innertube> {
+    if (this._sharedInnertubePromise) {
+      return this._sharedInnertubePromise;
+    }
+    const innertubePromise = Innertube.create({
+      cache: new UniversalCache(false),
+      generate_session_locally: true,
+      retrieve_player: false,
+      retrieve_innertube_config: false,
+    }).catch((error) => {
+      this._sharedInnertubePromise = null;
+      throw error;
+    });
+    this._sharedInnertubePromise = innertubePromise;
+    return innertubePromise;
+  }
+
+  private async _getLiveId(channelHandle: string): Promise<string | null> {
+    const handle = channelHandle.replace(/^@/, "");
 
     try {
-      const response = await fetch(url, {
-        headers: { "User-Agent": "Mozilla/5.0" },
-      });
-      const html = await response.text();
-      const $ = cheerio.load(html);
-
-      const meta: Record<string, string> = {};
-      $("meta").each((_, elem) => {
-        const content = $(elem).attr("content");
-        if (!content) {
-          return;
-        }
-        const name = $(elem).attr("name");
-        if (name) meta[name] = content;
-
-        const property = $(elem).attr("property");
-        if (property) meta[property] = content;
-
-        const itemprop = $(elem).attr("itemprop");
-        if (itemprop) meta[`itemprop:${itemprop}`] = content;
-      });
-
-      const canonUrl = meta["og:url"] ?? null;
-
-      if (
-        !meta["twitter:player"] ||
-        meta["itemprop:isLiveBroadcast"] !== "True" ||
-        !meta["itemprop:startDate"]
-      ) {
+      const innertube = await this._getSharedInnertube();
+      const endpoint = await innertube.resolveURL(
+        `https://www.youtube.com/@${handle}/live`,
+      );
+      const videoId = endpoint.payload?.videoId;
+      if (!videoId) {
         return null;
       }
-      if (new Date() <= new Date(meta["itemprop:startDate"])) {
+
+      const { basic_info: basicInfo } = await innertube.getBasicInfo(videoId);
+      if (!basicInfo.is_live) {
         return null;
       }
-      if (!canonUrl) {
-        throw new Error("Canonical URL not found in meta tags");
-      }
-
-      const urlObj = new URL(canonUrl);
-      const vValue = urlObj.searchParams.get("v");
-      if (!vValue) {
-        throw new Error("Video ID (v) not found in URL");
-      }
-      return vValue;
+      return videoId;
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "不明なエラーが発生しました";
-      console.error(`YouTubeライブページのアクセスに失敗しました: ${message}`);
+      const cause =
+        error instanceof Error
+          ? (error as { cause?: unknown }).cause
+          : undefined;
+      if (cause === undefined) {
+        console.error(`YouTubeの配信ID取得に失敗しました: ${message}`);
+      } else {
+        console.error(`YouTubeの配信ID取得に失敗しました: ${message}`, cause);
+      }
       throw error;
     }
   }

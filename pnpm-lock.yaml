@@ -726,9 +726,6 @@ importers:
 
   packages/youtube_client:
     dependencies:
-      cheerio:
-        specifier: ^1.2.0
-        version: 1.2.0
       event_emitter:
         specifier: 'workspace: *'
         version: link:../event_emitter
