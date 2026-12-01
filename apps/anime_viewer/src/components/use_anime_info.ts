@@ -21,7 +21,7 @@ export const useAnimeInfo = () => {
 
     socketRef.current.on("message", (message: Message) => {
       if (message.type === "mediaInfo" && message.kind === "anime") {
-        setAnimeInfo(message);
+        setAnimeInfo(message.playbackStatus === "Stopped" ? null : message);
       }
     });
   }, []);
