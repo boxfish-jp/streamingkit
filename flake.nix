@@ -24,16 +24,16 @@
         pkgs = import nixpkgs { inherit system; };
         pnpm = pkgs.pnpm_11;
         node = pkgs.nodejs_24;
-        version = "v1.0.20";
+        version = "v1.0.21";
         desktopSrc = fetchTarball {
           url = "https://github.com/boxfish-jp/streamingkit/releases/download/${version}/app-ubuntu-latest.tar.gz";
-          sha256 = "sha256:15d7l7gp4g1wa1fddi694550jsp4sm5xyhlv83pajhcl5m6s6fi7";
+          sha256 = "sha256:1p9zzw78g3clq7xfw5az7iqijca0jil287zdgny0j386qjh8n354";
         };
         src = pkgs.fetchFromGitHub {
           owner = "boxfish-jp";
           repo = "streamingkit";
           rev = version;
-          hash = "sha256-LRfh8Co9tAxaJbj4amYp91kRYyPx2AQP3sD3FvGnu/U=";
+          hash = "sha256-xmbe3J1E9sRHFYxJolQzAmczM2BYQIaTjuWXFbWrPXY=";
         };
         depsHash = "sha256-15Sw3rg5fTVeLUmZpC5FORtsgK33/Y/d4rU+f4WXN1s=";
         deps = nix-node-build.lib.mkNodeDeps {
