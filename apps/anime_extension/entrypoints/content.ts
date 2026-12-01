@@ -5,11 +5,11 @@ import {
 } from "~/models/script_setting";
 
 const CHECK_INTERVAL = 100;
+const MISSING_VIDEO_TICKS = 20;
+const ENDED_TICKS = 5;
 
 let intervalId: ReturnType<typeof setInterval> | null = null;
-let lastTitle = "";
-let lastEpisode = "";
-let lastProgress = -1;
+let lastSent: AnimeVideoInfo | null = null;
 let hasSyncedOnce = false;
 
 const SITE_NAME = (() => {
@@ -27,10 +27,7 @@ interface AnimeVideoInfo {
   duration: number;
 }
 
-const extractAnimeInfo = (): AnimeVideoInfo | null => {
-  const video = document.querySelector<HTMLVideoElement>("video");
-  if (!video) return null;
-
+const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
   if (SITE_NAME === "u-next") {
     const h2 = document.querySelector("h2");
     const h3 = document.querySelector("h3");
@@ -63,20 +60,58 @@ const extractAnimeInfo = (): AnimeVideoInfo | null => {
 };
 
 const hasChanged = (info: AnimeVideoInfo): boolean =>
-  info.title !== lastTitle ||
-  info.episode !== lastEpisode ||
-  Math.abs(info.progress - lastProgress) > 0;
+  !lastSent ||
+  info.title !== lastSent.title ||
+  info.episode !== lastSent.episode ||
+  info.progress !== lastSent.progress;
+
+const STOPPED_MEDIA_INFO: MediaInfoMessage = {
+  type: "mediaInfo",
+  kind: "anime",
+  title: "",
+  episode: "",
+  progress: 0,
+  duration: 0,
+  artist: "",
+  album: "",
+  artworkUrl: "",
+  uri: "",
+  playbackStatus: "Stopped",
+};
+
+const sendStopped = () => {
+  if (!lastSent) return;
+  lastSent = null;
+  chrome.runtime.sendMessage(STOPPED_MEDIA_INFO).catch(() => {});
+};
 
 const startWatching = () => {
   if (intervalId !== null) return;
 
+  let missingVideoTicks = 0;
+  let endedTicks = 0;
+
   intervalId = setInterval(() => {
-    const info = extractAnimeInfo();
+    const video = document.querySelector<HTMLVideoElement>("video");
+    if (!video) {
+      missingVideoTicks += 1;
+      endedTicks = 0;
+      if (missingVideoTicks >= MISSING_VIDEO_TICKS) sendStopped();
+      return;
+    }
+    missingVideoTicks = 0;
+
+    if (video.ended) {
+      endedTicks += 1;
+      if (endedTicks >= ENDED_TICKS) sendStopped();
+      return;
+    }
+    endedTicks = 0;
+
+    const info = extractAnimeInfo(video);
     if (!info || !hasChanged(info)) return;
 
-    lastTitle = info.title;
-    lastEpisode = info.episode;
-    lastProgress = info.progress;
+    lastSent = info;
 
     chrome.runtime.sendMessage({
       type: "mediaInfo",
@@ -96,9 +131,7 @@ const stopWatching = () => {
     clearInterval(intervalId);
     intervalId = null;
   }
-  lastTitle = "";
-  lastEpisode = "";
-  lastProgress = -1;
+  sendStopped();
 };
 
 const syncState = async () => {
@@ -130,6 +163,7 @@ export default defineContentScript({
   ],
   async main() {
     if (!SITE_NAME) return;
+    window.addEventListener("pagehide", sendStopped);
     chrome.storage.onChanged.addListener(async (_, area) => {
       if (area !== "local") return;
       await syncState();
