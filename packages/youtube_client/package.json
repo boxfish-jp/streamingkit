@@ -20,7 +20,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "cheerio": "^1.2.0",
     "event_emitter": "workspace: *",
     "kit_models": "workspace: *",
     "youtubei.js": "^17.0.1"
