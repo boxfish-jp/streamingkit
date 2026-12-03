@@ -8,3 +8,4 @@ education.json
 out
 dist
 .direnv
+.nix-cache

@@ -6,7 +6,8 @@
   "author": "example.com",
   "homepage": "https://electron-vite.org",
   "scripts": {
-    "test": "pnpm dlx tsx test/index.ts",
+    "test": "vitest run --passWithNoTests",
+    "test:manual": "pnpm dlx tsx test/index.ts",
     "format": "biome check --write",
     "lint": "biome check --write",
     "clean": "rm -rf dist node_modules .turbo",
