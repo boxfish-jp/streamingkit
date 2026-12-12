@@ -1,0 +1,102 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "streaming-kit-playback",
+  "title": "再生君",
+  "description": "配信ツールの再生チャンネルを操作する",
+  "categories": [
+    "System"
+  ],
+  "license": "MIT",
+  "author": "boxfish",
+  "contributors": [],
+  "icon": "icon.png",
+  "commands": [
+    {
+      "name": "channels",
+      "title": "再生君",
+      "description": "チャンネルの音量・ミュート・出力先を設定する",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "key-volume-down",
+      "title": "音量を下げるキー",
+      "description": "h / ctrl+h のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "h"
+    },
+    {
+      "name": "key-volume-up",
+      "title": "音量を上げるキー",
+      "description": "h / ctrl+h のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "l"
+    },
+    {
+      "name": "key-mute",
+      "title": "ミュート切替のキー",
+      "description": "h / ctrl+h のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "m"
+    },
+    {
+      "name": "key-reset",
+      "title": "リセットのキー",
+      "description": "h / ctrl+h のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "r"
+    },
+    {
+      "name": "key-input",
+      "title": "音量の数字入力のキー",
+      "description": "h / ctrl+h のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "i"
+    },
+    {
+      "name": "key-device",
+      "title": "出力先一覧のキー",
+      "description": "tab / shift+tab のように修飾キーとキーを + でつなぐ",
+      "required": false,
+      "type": "textfield",
+      "default": "tab"
+    },
+    {
+      "name": "cli-command",
+      "title": "CLIコマンド",
+      "description": "再生設定を更新するcliコマンド",
+      "required": false,
+      "type": "textfield",
+      "default": "cli"
+    },
+    {
+      "name": "state-file",
+      "title": "再生状態ファイル",
+      "description": "playback.json のパス（~ でホームに展開する）",
+      "required": false,
+      "type": "textfield",
+      "default": "~/.config/livestream_kit/playback.json"
+    }
+  ],
+  "scripts": {
+    "build": "vici build",
+    "dev": "vici develop",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.31.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "19.1.17",
+    "typescript": "^5.9.3",
+    "vitest": "4.0.13"
+  }
+}

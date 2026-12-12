@@ -24,16 +24,13 @@ nix flake update
 
 終わったらユーザーに次に進んでよいか確認する。
 
-### 3. pnpm バージョンを package.json / release.yml に反映
+### 3. pnpm バージョンを package.json に反映
 
 ```sh
 nix eval --raw 'github:NixOS/nixpkgs/nixos-unstable#pnpm_11.version'
 ```
 
-出力されたバージョンを以下の2ファイルに書き込む。
-
-- `package.json` の `packageManager`
-- `.github/workflows/release.yml` の `pnpm/action-setup` の `version`
+出力されたバージョンを `package.json` の `packageManager` に書き込む。
 
 pnpm の新しい世代（`pnpm_12` 等）が出ていて移行する場合は、`flake.nix` の `pnpm = pkgs.pnpm_11;` も合わせて書き換える。
 
@@ -72,7 +69,7 @@ git push origin TAG
 
 `flake.nix` の `version` をステップ1で決めたタグ名に書き換える。
 
-その後、以下3箇所のハッシュをダミーに置き換える。
+その後、以下2箇所のハッシュをダミーに置き換える。
 
 ```nix
 # src (fetchFromGitHub)
@@ -80,9 +77,6 @@ hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
 # depsHash (mkNodeDeps)
 depsHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-
-# desktopSrc (fetchTarball)
-sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 ```
 
 終わったらユーザーに次に進んでよいか確認する。
@@ -91,16 +85,13 @@ sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
 ```sh
 nix build .#cli
+nix build .#vicinae_extension
 ```
 
 `hash mismatch` のエラーに `got: sha256-...` が出たら、その値を該当の `hash` に埋める。
 まず `src`、直してから再ビルドすると次に `depsHash`（`mkNodeDeps` の依存キャッシュ）のハッシュが出るので、それも埋める。
 
-```sh
-nix build .#desktop
-```
-
-同様に `got: sha256-...` の値を `desktopSrc` の `sha256` に埋める。
+`vicinae_extension` は共有の `depsHash` を使わないため、依存関係が変わった場合は `nix/vicinae_extension.nix` の専用 `depsHash` を同様に更新する。
 
 終わったらユーザーに次に進んでよいか確認する。
 
@@ -109,10 +100,10 @@ nix build .#desktop
 ```sh
 nix flake check
 nix build .#cli
-nix build .#desktop
 nix build .#hub
 nix build .#voicevox_connector
 nix build .#stream_orchestrator
+nix build .#vicinae_extension
 ```
 
 終わったらユーザーに次に進んでよいか確認する。

@@ -30,16 +30,54 @@ SPOTIFY_REFRESH_TOKEN=hogeToken
 docker compose -f docker-compose..yml up orchestrator hub
 ```
 
-### 3. デスクトップ配信クライアントのセットアップ
+### 3. 音声再生（CLI）とVicinae拡張（再生君）
 
-このリポジトリのリリースページにビルド済みのクライアントがあるので、ダウンロードして起動してください。  
+#### CLI再生
 
-![クライアント](./docs/client.png)
+音声の再生は `cli run` が行います。ハブから受け取った合成音声はCh0へ出力されます。エラーや接続情報はCh4へ出力されます。
 
-上の画像のようなウィンドウが表示されます。  
-URL欄にオーケストレーターのサーバーが立っている場所のアドレスを入力します。  
+ソースから実行する場合は `ffmpeg` とPipeWire（`pw-play` / `pw-dump`）が必要です。Nix経由では同梱されます。
 
-音声読み上げはCh0, エラーや接続情報はCh4に出力されます。  
+#### 状態ファイルとCLI操作
+
+チャンネルの音量・ミュート・出力先は再生状態ファイルに保存されます。既定は `~/.config/livestream_kit/playback.json` です。`--playback-config` を指定した場合はそちらが使われます。Nixのモジュールでは `programs.streaming-kit-cli.playbackStateFile` で指定できます。
+
+ターミナルからも変更できます。
+
+```bash
+cli playback show
+cli playback volume-up 0
+cli playback toggle-mute 0
+cli playback devices
+cli playback set-device 0 <devicesのname>
+```
+
+- チャンネルは0から4です。
+- 出力先は `cli playback devices` の出力にある `name` を指定します。
+- Vicinae拡張から操作する場合は、拡張の設定にある再生状態ファイルのパスと揃えてください。
+
+#### Vicinae拡張
+
+再生君はVicinae拡張です。ルート検索で「再生君」を開きます。
+
+基本操作は次のとおりです。キーは拡張の設定で変更できます。
+
+- `h` / `l`: 音量を下げる / 上げる。ミュート中は解除されます。
+- `m`: ミュートを切り替えます。
+- `r`: 選択中チャンネルをリセットします。
+- `i`: 音量を数字で入力します。
+- `tab` またはEnter: 出力先一覧を開きます。
+
+チャンネル選択の `j` / `k` は、Vicinae側のvimキーバインド設定（[Vicinaeの設定](https://docs.vicinae.com/config)）が有効なことが前提です。矢印キーでも移動できます。
+
+開発ビルドは、依存を導入しVicinaeを起動した状態で実行します。
+
+```bash
+pnpm i
+cd apps/vicinae_extension && pnpm dev
+```
+
+Nixでは `programs.streaming-kit-cli.enable` と併せて `programs.streaming-kit-cli.vicinaeExtension.enable` を有効にするとインストールされます。  
 
 ### 4. エフェクトページのセットアップ
 以下のコマンドでhtmlファイルをビルドします。  
