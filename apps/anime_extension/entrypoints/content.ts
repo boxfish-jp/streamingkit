@@ -25,9 +25,12 @@ interface AnimeVideoInfo {
   episode: string;
   progress: number;
   duration: number;
+  playbackStatus: "Playing" | "Paused";
 }
 
 const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
+  const playbackStatus = video.paused ? "Paused" : "Playing";
+
   if (SITE_NAME === "u-next") {
     const h2 = document.querySelector("h2");
     const h3 = document.querySelector("h3");
@@ -37,7 +40,7 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progress = Math.floor(video.currentTime);
     const duration = video.duration;
     if (!title || Number.isNaN(duration)) return null;
-    return { title, episode, progress, duration };
+    return { title, episode, progress, duration, playbackStatus };
   }
 
   if (SITE_NAME === "youtube") {
@@ -45,7 +48,7 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progress = Math.floor(video.currentTime);
     const duration = video.duration;
     if (!title || Number.isNaN(duration)) return null;
-    return { title, episode: "", progress, duration };
+    return { title, episode: "", progress, duration, playbackStatus };
   }
 
   if (SITE_NAME === "nicovideo") {
@@ -53,7 +56,7 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progress = Math.floor(video.currentTime);
     const duration = video.duration;
     if (!title || Number.isNaN(duration)) return null;
-    return { title, episode: "", progress, duration };
+    return { title, episode: "", progress, duration, playbackStatus };
   }
 
   return null;
@@ -63,7 +66,8 @@ const hasChanged = (info: AnimeVideoInfo): boolean =>
   !lastSent ||
   info.title !== lastSent.title ||
   info.episode !== lastSent.episode ||
-  info.progress !== lastSent.progress;
+  info.progress !== lastSent.progress ||
+  info.playbackStatus !== lastSent.playbackStatus;
 
 const STOPPED_MEDIA_INFO: MediaInfoMessage = {
   type: "mediaInfo",
@@ -121,7 +125,6 @@ const startWatching = () => {
       album: "",
       artworkUrl: "",
       uri: "",
-      playbackStatus: "Playing",
     } as MediaInfoMessage);
   }, CHECK_INTERVAL);
 };
