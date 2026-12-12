@@ -16,8 +16,8 @@ function App() {
 
   if (!animeInfo) return null;
 
-  const progress = formatTime(animeInfo.progress);
-  const duration = formatTime(animeInfo.duration);
+  const progress = formatTime(animeInfo.progressSeconds);
+  const duration = formatTime(animeInfo.durationSeconds);
 
   return (
     <div
