@@ -23,8 +23,8 @@ const SITE_NAME = (() => {
 interface AnimeVideoInfo {
   title: string;
   episode: string;
-  progress: number;
-  duration: number;
+  progressSeconds: number;
+  durationSeconds: number;
 }
 
 const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
@@ -34,26 +34,26 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     if (!h2 || !h3) return null;
     const title = h2.textContent?.trim() ?? "";
     const episode = h3.textContent?.trim() ?? "";
-    const progress = Math.floor(video.currentTime);
-    const duration = video.duration;
-    if (!title || Number.isNaN(duration)) return null;
-    return { title, episode, progress, duration };
+    const progressSeconds = Math.floor(video.currentTime);
+    const durationSeconds = video.duration;
+    if (!title || Number.isNaN(durationSeconds)) return null;
+    return { title, episode, progressSeconds, durationSeconds };
   }
 
   if (SITE_NAME === "youtube") {
     const title = document.title.replace(/ - YouTube$/, "");
-    const progress = Math.floor(video.currentTime);
-    const duration = video.duration;
-    if (!title || Number.isNaN(duration)) return null;
-    return { title, episode: "", progress, duration };
+    const progressSeconds = Math.floor(video.currentTime);
+    const durationSeconds = video.duration;
+    if (!title || Number.isNaN(durationSeconds)) return null;
+    return { title, episode: "", progressSeconds, durationSeconds };
   }
 
   if (SITE_NAME === "nicovideo") {
     const title = document.title.replace(/ - ニコニコ動画$/, "");
-    const progress = Math.floor(video.currentTime);
-    const duration = video.duration;
-    if (!title || Number.isNaN(duration)) return null;
-    return { title, episode: "", progress, duration };
+    const progressSeconds = Math.floor(video.currentTime);
+    const durationSeconds = video.duration;
+    if (!title || Number.isNaN(durationSeconds)) return null;
+    return { title, episode: "", progressSeconds, durationSeconds };
   }
 
   return null;
@@ -63,15 +63,15 @@ const hasChanged = (info: AnimeVideoInfo): boolean =>
   !lastSent ||
   info.title !== lastSent.title ||
   info.episode !== lastSent.episode ||
-  info.progress !== lastSent.progress;
+  info.progressSeconds !== lastSent.progressSeconds;
 
 const STOPPED_MEDIA_INFO: MediaInfoMessage = {
   type: "mediaInfo",
   kind: "anime",
   title: "",
   episode: "",
-  progress: 0,
-  duration: 0,
+  progressSeconds: 0,
+  durationSeconds: 0,
   artist: "",
   album: "",
   artworkUrl: "",

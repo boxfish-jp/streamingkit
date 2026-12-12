@@ -5,8 +5,8 @@ export interface MediaInfoMessage {
   kind: MediaKind;
   title: string;
   episode: string;
-  progress: number;
-  duration: number;
+  progressSeconds: number;
+  durationSeconds: number;
   artist: string;
   album: string;
   artworkUrl: string;

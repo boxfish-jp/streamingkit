@@ -27,8 +27,8 @@ const mediaInfoKey = (message: MediaInfoMessage) =>
     message.artist,
     message.album,
     message.artworkUrl,
-    message.progress,
-    message.duration,
+    message.progressSeconds,
+    message.durationSeconds,
   ].join("\u0000");
 
 export class WatchMprisPlayer extends EventEmitter<WatchMprisPlayerEvent> {
@@ -159,8 +159,8 @@ export class WatchMprisPlayer extends EventEmitter<WatchMprisPlayerEvent> {
       album: "",
       artworkUrl: "",
       uri: "",
-      progress: 0,
-      duration: 0,
+      progressSeconds: 0,
+      durationSeconds: 0,
       playbackStatus: "Stopped",
     });
   };

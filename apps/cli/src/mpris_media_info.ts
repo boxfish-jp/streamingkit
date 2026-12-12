@@ -61,8 +61,8 @@ export const buildMusicMediaInfo = (
   kind: "music",
   title: toStringOrEmpty(metadata["xesam:title"]),
   episode: "",
-  progress: Math.floor(Number(positionUs) / MICROS_PER_SECOND),
-  duration: Math.floor(
+  progressSeconds: Math.floor(Number(positionUs) / MICROS_PER_SECOND),
+  durationSeconds: Math.floor(
     toNumberOrZero(metadata["mpris:length"]) / MICROS_PER_SECOND,
   ),
   artist: toStringArray(metadata["xesam:artist"]).join(", "),

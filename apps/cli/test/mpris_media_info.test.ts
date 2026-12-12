@@ -39,8 +39,8 @@ describe("buildMusicMediaInfo", () => {
       kind: "music",
       title: "スノウ・グライダー",
       episode: "",
-      progress: 101,
-      duration: 220,
+      progressSeconds: 101,
+      durationSeconds: 220,
       artist: "みらくらぱーく!",
       album: "以心☆電信",
       artworkUrl: "https://i.scdn.co/image/cover",
@@ -72,8 +72,8 @@ describe("buildMusicMediaInfo", () => {
       album: "",
       artworkUrl: "",
       uri: "",
-      progress: 0,
-      duration: 0,
+      progressSeconds: 0,
+      durationSeconds: 0,
       playbackStatus: "Stopped",
     });
   });
@@ -87,7 +87,7 @@ describe("buildMusicMediaInfo", () => {
 
   test("positionUsとlengthUsは秒に切り捨てて変換する", () => {
     const result = buildMusicMediaInfo(metadata, "Playing", 1_999_999);
-    expect(result.progress).toBe(1);
-    expect(result.duration).toBe(220);
+    expect(result.progressSeconds).toBe(1);
+    expect(result.durationSeconds).toBe(220);
   });
 });
