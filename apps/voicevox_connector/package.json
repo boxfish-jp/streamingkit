@@ -6,7 +6,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
     "clean": "rm -rf dist node_modules .turbo",
-    "test": "vitest"
+    "test": "vitest run --passWithNoTests",
+    "test:manual": "tsx test/index.ts"
   },
   "dependencies": {
     "kit_models": "workspace:*",

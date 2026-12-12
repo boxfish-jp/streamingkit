@@ -11,6 +11,14 @@
     },
     "clean": {
       "cache": false
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "env": ["NICONICO_INTEGRATION"],
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
     }
   }
 }

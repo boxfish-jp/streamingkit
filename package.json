@@ -16,9 +16,11 @@
     "voicevox": "pnpm -C apps/voicevox_connector",
     "build": "turbo build",
     "dev": "turbo dev",
+    "lint": "biome check .",
     "postinstall": "turbo build --filter=./packages/socket_client",
     "clean": "turbo clean && rm -rf node_modules .turbo",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
   },
   "keywords": [],
   "author": "",

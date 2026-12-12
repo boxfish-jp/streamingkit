@@ -25,9 +25,12 @@ interface AnimeVideoInfo {
   episode: string;
   progressSeconds: number;
   durationSeconds: number;
+  playbackStatus: "Playing" | "Paused";
 }
 
 const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
+  const playbackStatus = video.paused ? "Paused" : "Playing";
+
   if (SITE_NAME === "u-next") {
     const h2 = document.querySelector("h2");
     const h3 = document.querySelector("h3");
@@ -37,7 +40,7 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progressSeconds = Math.floor(video.currentTime);
     const durationSeconds = video.duration;
     if (!title || Number.isNaN(durationSeconds)) return null;
-    return { title, episode, progressSeconds, durationSeconds };
+    return { title, episode, progressSeconds, durationSeconds, playbackStatus };
   }
 
   if (SITE_NAME === "youtube") {
@@ -45,7 +48,13 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progressSeconds = Math.floor(video.currentTime);
     const durationSeconds = video.duration;
     if (!title || Number.isNaN(durationSeconds)) return null;
-    return { title, episode: "", progressSeconds, durationSeconds };
+    return {
+      title,
+      episode: "",
+      progressSeconds,
+      durationSeconds,
+      playbackStatus,
+    };
   }
 
   if (SITE_NAME === "nicovideo") {
@@ -53,7 +62,13 @@ const extractAnimeInfo = (video: HTMLVideoElement): AnimeVideoInfo | null => {
     const progressSeconds = Math.floor(video.currentTime);
     const durationSeconds = video.duration;
     if (!title || Number.isNaN(durationSeconds)) return null;
-    return { title, episode: "", progressSeconds, durationSeconds };
+    return {
+      title,
+      episode: "",
+      progressSeconds,
+      durationSeconds,
+      playbackStatus,
+    };
   }
 
   return null;
@@ -63,7 +78,8 @@ const hasChanged = (info: AnimeVideoInfo): boolean =>
   !lastSent ||
   info.title !== lastSent.title ||
   info.episode !== lastSent.episode ||
-  info.progressSeconds !== lastSent.progressSeconds;
+  info.progressSeconds !== lastSent.progressSeconds ||
+  info.playbackStatus !== lastSent.playbackStatus;
 
 const STOPPED_MEDIA_INFO: MediaInfoMessage = {
   type: "mediaInfo",
@@ -121,7 +137,6 @@ const startWatching = () => {
       album: "",
       artworkUrl: "",
       uri: "",
-      playbackStatus: "Playing",
     } as MediaInfoMessage);
   }, CHECK_INTERVAL);
 };

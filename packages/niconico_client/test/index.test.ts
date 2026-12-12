@@ -3,8 +3,9 @@ import { describe, expect, test } from "vitest";
 import { NicoNicoClient } from "../src/index.js";
 
 const HEADLESS_BROWSER_URL = "http://192.168.68.15:3000";
+const runIntegrationTests = process.env.NICONICO_INTEGRATION === "1";
 
-describe("listenComment", () => {
+describe.skipIf(!runIntegrationTests)("listenComment", () => {
   describe("start:", () => {
     test("無効な生放送IDを入れるとエラーが出る", async () => {
       const listenComment = new NicoNicoClient("", HEADLESS_BROWSER_URL);
