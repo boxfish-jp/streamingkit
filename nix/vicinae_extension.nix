@@ -6,15 +6,13 @@
   pnpm,
   src,
   turbo,
-  version,
 }:
 mkNodeApp {
   pname = "vicinae_extension";
-  depsHash = "sha256-gvQYldJwzwpfcpLIO8JycGSbNbFBp1S/t4XhH+gu9E0=";
   inherit
+    deps
     pnpm
     src
-    version
     ;
   packageManager = "pnpm";
   nodejs = node;

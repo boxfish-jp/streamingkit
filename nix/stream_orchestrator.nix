@@ -8,7 +8,6 @@
   python3,
   src,
   turbo,
-  version,
 }:
 mkNodeApp {
   pname = "stream_orchestrator";
@@ -16,7 +15,6 @@ mkNodeApp {
     deps
     pnpm
     src
-    version
     ;
   packageManager = "pnpm";
   nodejs = node;

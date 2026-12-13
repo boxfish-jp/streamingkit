@@ -8,7 +8,6 @@
   pnpm,
   src,
   turbo,
-  version,
 }:
 mkNodeApp {
   pname = "cli";
@@ -16,7 +15,6 @@ mkNodeApp {
     deps
     pnpm
     src
-    version
     ;
   packageManager = "pnpm";
   nodejs = node;
