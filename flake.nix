@@ -24,14 +24,8 @@
         pkgs = import nixpkgs { inherit system; };
         pnpm = pkgs.pnpm_11;
         node = pkgs.nodejs_24;
-        version = "v1.0.21";
-        src = pkgs.fetchFromGitHub {
-          owner = "boxfish-jp";
-          repo = "streamingkit";
-          rev = version;
-          hash = "sha256-xmbe3J1E9sRHFYxJolQzAmczM2BYQIaTjuWXFbWrPXY=";
-        };
-        depsHash = "sha256-15Sw3rg5fTVeLUmZpC5FORtsgK33/Y/d4rU+f4WXN1s=";
+        src = ./.;
+        depsHash = "sha256-gvQYldJwzwpfcpLIO8JycGSbNbFBp1S/t4XhH+gu9E0=";
         deps = nix-node-build.lib.mkNodeDeps {
           inherit
             depsHash
@@ -39,17 +33,6 @@
             pnpm
             src
             ;
-          packageManager = "pnpm";
-        };
-        checkDepsHash = "sha256-gvQYldJwzwpfcpLIO8JycGSbNbFBp1S/t4XhH+gu9E0=";
-        checkSrc = ./.;
-        checkDeps = nix-node-build.lib.mkNodeDeps {
-          inherit
-            pkgs
-            pnpm
-            ;
-          depsHash = checkDepsHash;
-          src = checkSrc;
           packageManager = "pnpm";
         };
         biomePatch = pkgs.lib.optionalString pkgs.stdenv.isLinux ''
@@ -80,7 +63,6 @@
               node
               pnpm
               src
-              version
               ;
           };
         mkCheck =
@@ -89,13 +71,13 @@
             {
               inherit
                 command
+                deps
                 mkNodeApp
                 name
                 node
                 pnpm
+                src
                 ;
-              deps = checkDeps;
-              src = checkSrc;
             }
             // extraArgs
           );
@@ -121,13 +103,12 @@
         packages.cli = mkApp ./nix/cli.nix;
         packages.vicinae_extension = pkgs.callPackage ./nix/vicinae_extension.nix {
           inherit
+            deps
             mkNodeApp
             node
             pnpm
-            version
+            src
             ;
-          deps = null;
-          src = checkSrc;
         };
         packages.hub = mkApp ./nix/hub.nix;
         packages.voicevox_connector = mkApp ./nix/voicevox_connector.nix;

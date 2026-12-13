@@ -6,7 +6,6 @@
   pnpm,
   src,
   turbo,
-  version,
 }:
 mkNodeApp {
   pname = "voicevox_connector";
@@ -14,7 +13,6 @@ mkNodeApp {
     deps
     pnpm
     src
-    version
     ;
   packageManager = "pnpm";
   nodejs = node;
