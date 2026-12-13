@@ -1,5 +1,5 @@
 import { SocketClient } from "socket_client";
-import yargs from "yargs";
+import yargs, { type Argv } from "yargs";
 import { hideBin } from "yargs/helpers";
 import {
   AnimePlaybackMute,
@@ -10,6 +10,21 @@ import { ObsConnection } from "./obs_connection.js";
 import { ObsDesktopAudioMute } from "./obs_desktop_audio_mute.js";
 import { ObsMicMeter } from "./obs_mic_meter.js";
 import { ObsStreamState } from "./obs_stream_state.js";
+import { listAudioSinks } from "./playback/devices.js";
+import { PlaybackQueues } from "./playback/queue.js";
+import { PlaybackSounds } from "./playback/sounds.js";
+import {
+  adjustPlaybackVolume,
+  loadPlaybackState,
+  PLAYBACK_VOLUME_STEP,
+  resetPlaybackChannel,
+  resolvePlaybackStatePath,
+  setPlaybackDevice,
+  setPlaybackVolume,
+  togglePlaybackMute,
+  updatePlaybackState,
+} from "./playback/state.js";
+import { WatchPlaybackState } from "./playback/watch_state.js";
 import { VoiceNotifier } from "./voice_notification.js";
 import { DEFAULT_CHECK_DELAY_MS, WatchMicSignal } from "./watch_mic_signal.js";
 import { WatchMprisPlayer } from "./watch_mpris_player.js";
@@ -24,7 +39,65 @@ const START_BUTTON_WARNING_TEXT =
 const NO_SIGNAL_WARNING_TEXT =
   "マイクから信号が来ていません。マイクの接続を確認してください。";
 
+type PlaybackCommandRequest =
+  | { kind: "show" }
+  | { kind: "devices" }
+  | {
+      kind: "volume-down" | "volume-up" | "toggle-mute" | "reset";
+      channel: number;
+    }
+  | { kind: "set-volume"; channel: number; volume: number }
+  | { kind: "set-device"; channel: number; device: string };
+
+const runPlaybackCommand = async (
+  request: PlaybackCommandRequest,
+  playbackConfig: string | undefined,
+): Promise<void> => {
+  if (request.kind === "devices") {
+    console.log(JSON.stringify(await listAudioSinks()));
+    return;
+  }
+  const path = resolvePlaybackStatePath(playbackConfig);
+  if (request.kind === "show") {
+    console.log(JSON.stringify(await loadPlaybackState(path)));
+    return;
+  }
+  const updated = await updatePlaybackState(path, (state) => {
+    switch (request.kind) {
+      case "volume-down":
+        return adjustPlaybackVolume(
+          state,
+          request.channel,
+          -PLAYBACK_VOLUME_STEP,
+        );
+      case "volume-up":
+        return adjustPlaybackVolume(
+          state,
+          request.channel,
+          PLAYBACK_VOLUME_STEP,
+        );
+      case "set-volume":
+        return setPlaybackVolume(state, request.channel, request.volume);
+      case "toggle-mute":
+        return togglePlaybackMute(state, request.channel);
+      case "reset":
+        return resetPlaybackChannel(state, request.channel);
+      case "set-device":
+        return setPlaybackDevice(state, request.channel, request.device);
+    }
+  });
+  console.log(JSON.stringify(updated));
+};
+
+const channelPositional = <T>(yargs: Argv<T>): Argv<T & { channel: number }> =>
+  yargs.positional("channel", {
+    describe: "チャンネル番号",
+    type: "number",
+    demandOption: true,
+  });
+
 const main = async () => {
+  let playbackRequest: PlaybackCommandRequest | null = null;
   const argv = await yargs(hideBin(process.argv))
     .command(
       "run [dir] [url]",
@@ -76,6 +149,10 @@ const main = async () => {
             type: "number",
             default: DEFAULT_MIC_CHECK_DELAY_SECONDS,
             describe: "配信開始からマイクを確認するまでの秒数",
+          })
+          .option("playback-config", {
+            type: "string",
+            describe: "再生状態ファイルのパス",
           });
       },
       (argv) => {
@@ -83,10 +160,127 @@ const main = async () => {
         console.log(`Server URL: ${argv.url}`);
       },
     )
+    .command(
+      "playback",
+      "再生設定",
+      (yargs) => {
+        return yargs
+          .option("playback-config", {
+            type: "string",
+            describe: "再生状態ファイルのパス",
+          })
+          .command(
+            "show",
+            "再生状態を表示する",
+            () => {},
+            () => {
+              playbackRequest = { kind: "show" };
+            },
+          )
+          .command(
+            "devices",
+            "出力先一覧を表示する",
+            () => {},
+            () => {
+              playbackRequest = { kind: "devices" };
+            },
+          )
+          .command(
+            "volume-down <channel>",
+            "音量を下げる",
+            (yargs) => channelPositional(yargs),
+            (argv) => {
+              playbackRequest = {
+                kind: "volume-down",
+                channel: Number(argv.channel),
+              };
+            },
+          )
+          .command(
+            "volume-up <channel>",
+            "音量を上げる",
+            (yargs) => channelPositional(yargs),
+            (argv) => {
+              playbackRequest = {
+                kind: "volume-up",
+                channel: Number(argv.channel),
+              };
+            },
+          )
+          .command(
+            "set-volume <channel> <volume>",
+            "音量を設定する",
+            (yargs) =>
+              channelPositional(yargs).positional("volume", {
+                describe: "音量",
+                type: "number",
+                demandOption: true,
+              }),
+            (argv) => {
+              playbackRequest = {
+                kind: "set-volume",
+                channel: Number(argv.channel),
+                volume: Number(argv.volume),
+              };
+            },
+          )
+          .command(
+            "toggle-mute <channel>",
+            "ミュートを切替える",
+            (yargs) => channelPositional(yargs),
+            (argv) => {
+              playbackRequest = {
+                kind: "toggle-mute",
+                channel: Number(argv.channel),
+              };
+            },
+          )
+          .command(
+            "reset <channel>",
+            "チャンネルをリセットする",
+            (yargs) => channelPositional(yargs),
+            (argv) => {
+              playbackRequest = {
+                kind: "reset",
+                channel: Number(argv.channel),
+              };
+            },
+          )
+          .command(
+            "set-device <channel> <device>",
+            "出力先を設定する",
+            (yargs) =>
+              channelPositional(yargs).positional("device", {
+                describe: "出力先",
+                type: "string",
+                demandOption: true,
+              }),
+            (argv) => {
+              playbackRequest = {
+                kind: "set-device",
+                channel: Number(argv.channel),
+                device: String(argv.device),
+              };
+            },
+          )
+          .demandCommand(1, "You must specify a playback command");
+      },
+      () => {},
+    )
     .demandCommand(1, "You must specify a command")
     .help()
     .strict()
     .parse();
+
+  if (playbackRequest) {
+    const playbackConfig = (argv as { playbackConfig?: unknown })
+      .playbackConfig;
+    await runPlaybackCommand(
+      playbackRequest,
+      typeof playbackConfig === "string" ? playbackConfig : undefined,
+    );
+    return;
+  }
 
   const socketClient = new SocketClient();
   const voice = new VoiceNotifier((message) =>
@@ -94,6 +288,21 @@ const main = async () => {
   );
   const dir = (argv.dir as string).trim();
   const url = (argv.url as string).trim();
+  const playbackStateWatcher = new WatchPlaybackState(
+    resolvePlaybackStatePath(
+      typeof (argv as { playbackConfig?: unknown }).playbackConfig === "string"
+        ? ((argv as { playbackConfig?: string }).playbackConfig as string)
+        : undefined,
+    ),
+  );
+  await playbackStateWatcher.ready;
+  const playbackQueues = new PlaybackQueues((channel) =>
+    playbackStateWatcher.getChannel(channel),
+  );
+  const playbackSounds = new PlaybackSounds({
+    enqueue: (channel, buffer) => playbackQueues.enqueue({ channel, buffer }),
+    emitMessage: (message) => socketClient.emitMessage(message),
+  });
   const obsEnabled = argv.obs !== false;
   const micMonitoringEnabled = obsEnabled && argv.mic !== false;
 
@@ -164,14 +373,23 @@ const main = async () => {
 
   socketClient.on("message", (message) => {
     animePlaybackMute?.handleMessage(message);
+    playbackSounds.handleMessage(message);
     if (message.type === "streaming_info") {
       streamStartWatcher?.handleStreamingInfo(message);
     }
   });
   socketClient.on("connect", () => {
     console.log("ハブと接続しました");
+    playbackSounds.handleConnect();
+  });
+  socketClient.on("disconnect", () => {
+    playbackSounds.handleDisconnect();
+  });
+  socketClient.on("connect_error", () => {
+    playbackSounds.handleConnectError();
   });
   socketClient.setServerUrl(url);
+  playbackSounds.startPing();
 
   const orgWatcher = new WatchOrgFiles(dir);
   orgWatcher.on("onChange", (oldFile, newFile) => {
@@ -191,6 +409,9 @@ const main = async () => {
   await orgWatcher.ready;
 
   const shutdown = async () => {
+    playbackSounds.dispose();
+    await playbackQueues.dispose();
+    await playbackStateWatcher.dispose();
     micSignalWatcher?.dispose();
     streamStartWatcher?.dispose();
     await animePlaybackMute?.dispose();
@@ -202,7 +423,9 @@ const main = async () => {
     socketClient.disconnect();
   };
   const exit = () => {
-    void shutdown().finally(() => process.exit(0));
+    void shutdown()
+      .catch((error) => console.error(error))
+      .finally(() => process.exit(0));
   };
   process.once("SIGINT", exit);
   process.once("SIGTERM", exit);

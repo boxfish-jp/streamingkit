@@ -25,8 +25,18 @@
             lib.optionalString (!cfg.obs.enable || !cfg.mic.enable) " --no-mic"
             + lib.optionalString (cfg.mic.source != null) " --obs-mic ${lib.escapeShellArg cfg.mic.source}"
             + " --mic-check-delay ${toString cfg.mic.checkDelay}";
+          playbackStateFileExpanded =
+            if cfg.playbackStateFile == null then
+              null
+            else if lib.hasPrefix "~" cfg.playbackStateFile then
+              "%h${lib.removePrefix "~" cfg.playbackStateFile}"
+            else
+              cfg.playbackStateFile;
+          playbackArgs = lib.optionalString (
+            playbackStateFileExpanded != null
+          ) " --playback-config ${lib.escapeShellArg playbackStateFileExpanded}";
         in
-        "${cliBin} run ${lib.escapeShellArg workDirExpanded} ${lib.escapeShellArg cfg.serverUrl}${obsArgs}${micArgs}";
+        "${cliBin} run ${lib.escapeShellArg workDirExpanded} ${lib.escapeShellArg cfg.serverUrl}${obsArgs}${micArgs}${playbackArgs}";
     in
     {
       options.programs.streaming-kit-cli = {
@@ -98,6 +108,27 @@
           };
         };
 
+        playbackStateFile = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = "~/.config/livestream_kit/playback.json";
+          description = "再生状態ファイルのパス。nullならCLIの既定の解決規則を使う。";
+        };
+
+        vicinaeExtension = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Vicinae拡張（再生君）をインストールする。";
+          };
+
+          package = lib.mkOption {
+            type = lib.types.package;
+            default = self.packages.${pkgs.system}.vicinae_extension;
+            description = "使用する Vicinae拡張パッケージ。";
+          };
+        };
+
         systemd.enable = lib.mkOption {
           type = lib.types.bool;
           default = false;
@@ -114,74 +145,15 @@
       config = lib.mkIf cfg.enable {
         home.packages = [ cfg.package ];
 
+        home.file.".local/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0" =
+          lib.mkIf cfg.vicinaeExtension.enable
+            {
+              source = "${lib.getBin cfg.vicinaeExtension.package}/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0";
+            };
+
         systemd.user.services.${cfg.systemd.serviceName} = lib.mkIf cfg.systemd.enable {
           Unit = {
             Description = "Streaming Kit CLI Service";
-            After = [
-              "graphical-session.target"
-              "network.target"
-            ];
-            Wants = [
-              "graphical-session.target"
-              "network-online.target"
-            ];
-          };
-          Service = {
-            Type = "simple";
-            ExecStart = systemdExec;
-            TimeoutStartSec = "15s";
-            Restart = "on-failure";
-            RestartSec = "30s";
-            WorkingDirectory = "%h";
-          };
-          Install.WantedBy = [ "graphical-session.target" ];
-        };
-      };
-    };
-
-  streaming-kit-desktop =
-    {
-      config,
-      pkgs,
-      lib,
-      ...
-    }:
-    let
-      cfg = config.programs.streaming-kit-desktop;
-      desktopPkg = self.packages.${pkgs.system}.desktop;
-      desktopBin = "${lib.getBin cfg.package}/bin/desktop";
-
-      systemdExec = desktopBin;
-    in
-    {
-      options.programs.streaming-kit-desktop = {
-        enable = lib.mkEnableOption "desktop";
-
-        package = lib.mkOption {
-          type = lib.types.package;
-          default = desktopPkg;
-          description = "使用する streaming-kit-desktop パッケージ。";
-        };
-
-        systemd.enable = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "systemd ユーザーサービスとして自動起動する。";
-        };
-
-        systemd.serviceName = lib.mkOption {
-          type = lib.types.str;
-          default = "streaming-kit-desktop";
-          description = "systemd サービス名。";
-        };
-      };
-
-      config = lib.mkIf cfg.enable {
-        home.packages = [ cfg.package ];
-
-        systemd.user.services.${cfg.systemd.serviceName} = lib.mkIf cfg.systemd.enable {
-          Unit = {
-            Description = "Streaming Kit Desktop App Service";
             After = [
               "graphical-session.target"
               "network.target"
