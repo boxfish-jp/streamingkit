@@ -10,9 +10,9 @@ import { ObsConnection } from "./obs_connection.js";
 import { ObsDesktopAudioMute } from "./obs_desktop_audio_mute.js";
 import { ObsMicMeter } from "./obs_mic_meter.js";
 import { ObsStreamState } from "./obs_stream_state.js";
-import { listAudioSinks } from "./playback_devices.js";
-import { PlaybackQueues } from "./playback_queue.js";
-import { PlaybackSounds } from "./playback_sounds.js";
+import { listAudioSinks } from "./playback/devices.js";
+import { PlaybackQueues } from "./playback/queue.js";
+import { PlaybackSounds } from "./playback/sounds.js";
 import {
   adjustPlaybackVolume,
   loadPlaybackState,
@@ -23,12 +23,12 @@ import {
   setPlaybackVolume,
   togglePlaybackMute,
   updatePlaybackState,
-} from "./playback_state.js";
+} from "./playback/state.js";
+import { WatchPlaybackState } from "./playback/watch_state.js";
 import { VoiceNotifier } from "./voice_notification.js";
 import { DEFAULT_CHECK_DELAY_MS, WatchMicSignal } from "./watch_mic_signal.js";
 import { WatchMprisPlayer } from "./watch_mpris_player.js";
 import { WatchOrgFiles } from "./watch_org_files.js";
-import { WatchPlaybackState } from "./watch_playback_state.js";
 import { WatchStreamStart } from "./watch_stream_start.js";
 
 const DEFAULT_OBS_URL = "ws://127.0.0.1:4455";

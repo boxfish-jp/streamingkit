@@ -1,9 +1,9 @@
-import { PlaybackPlayer, type PlaybackRequest } from "./playback_player.js";
+import { PlaybackPlayer, type PlaybackRequest } from "./player.js";
 import {
   defaultPlaybackChannel,
   PLAYBACK_CHANNEL_COUNT,
   type PlaybackChannel,
-} from "./playback_state.js";
+} from "./state.js";
 
 export interface PlaybackQueueItem {
   channel: number;

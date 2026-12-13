@@ -7,7 +7,7 @@ import {
   type PlaybackChannel,
   type PlaybackState,
   tryLoadPlaybackState,
-} from "./playback_state.js";
+} from "./state.js";
 
 type Watcher = Awaited<ReturnType<typeof watchFile>>;
 

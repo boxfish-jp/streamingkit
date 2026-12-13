@@ -13,7 +13,7 @@ import {
   setPlaybackVolume,
   togglePlaybackMute,
   updatePlaybackState,
-} from "../src/playback_state.js";
+} from "../src/playback/state.js";
 
 const temporaryDirectories: string[] = [];
 

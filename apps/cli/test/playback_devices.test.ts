@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseAudioSinks } from "../src/playback_devices.js";
+import { parseAudioSinks } from "../src/playback/devices.js";
 
 const sinkNode = (name: string, description?: string) => ({
   type: "PipeWire:Interface:Node",

@@ -2,11 +2,11 @@ import { describe, expect, test } from "vitest";
 import {
   type PlaybackPlayerLike,
   PlaybackQueues,
-} from "../src/playback_queue.js";
+} from "../src/playback/queue.js";
 import {
   defaultPlaybackChannel,
   type PlaybackChannel,
-} from "../src/playback_state.js";
+} from "../src/playback/state.js";
 
 class FakePlayer implements PlaybackPlayerLike {
   calls: { channel: number; signal?: AbortSignal }[] = [];

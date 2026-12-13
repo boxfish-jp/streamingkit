@@ -2,11 +2,8 @@ import { spawn } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { listAudioSinks } from "./playback_devices.js";
-import {
-  DEFAULT_PLAYBACK_DEVICE,
-  type PlaybackChannel,
-} from "./playback_state.js";
+import { listAudioSinks } from "./devices.js";
+import { DEFAULT_PLAYBACK_DEVICE, type PlaybackChannel } from "./state.js";
 
 export interface PlaybackRequest {
   channel: PlaybackChannel;

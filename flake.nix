@@ -41,7 +41,7 @@
             ;
           packageManager = "pnpm";
         };
-        checkDepsHash = "sha256-15Sw3rg5fTVeLUmZpC5FORtsgK33/Y/d4rU+f4WXN1s=";
+        checkDepsHash = "sha256-gvQYldJwzwpfcpLIO8JycGSbNbFBp1S/t4XhH+gu9E0=";
         checkSrc = ./.;
         checkDeps = nix-node-build.lib.mkNodeDeps {
           inherit

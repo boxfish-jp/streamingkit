@@ -129,7 +129,7 @@ export class PlaybackSounds {
   private _loadSoundFile = async (file: string): Promise<Uint8Array> => {
     const cached = this._soundBuffers.get(file);
     if (cached) return cached;
-    const url = new URL(`../assets/${file}`, import.meta.url);
+    const url = new URL(`../../assets/${file}`, import.meta.url);
     const buffer = await readFile(url);
     this._soundBuffers.set(file, buffer);
     return buffer;
