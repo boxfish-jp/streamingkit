@@ -110,9 +110,6 @@ importers:
       obs-websocket-js:
         specifier: ^5.0.8
         version: 5.0.8(supports-color@7.2.0)
-      read_file:
-        specifier: workspace:*
-        version: link:../../packages/read_file
       socket_client:
         specifier: workspace:*
         version: link:../../packages/socket_client

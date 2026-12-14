@@ -98,7 +98,7 @@ OBS 28以降のWebSocketサーバーを使い、アニメ再生中だけデス�
 OBSの「ツール」→「WebSocketサーバー設定」でサーバーを有効にし、認証を無効にしてください。既定のポートは`4455`です。
 
 ```bash
-cli run ~/dev http://192.168.68.11:8888
+cli run http://192.168.68.11:8888
 ```
 
 アニメの再生イベント（`mediaInfo` / `kind: "anime"` / `playbackStatus: "Playing"`）を受け取るとミュートし、最後のイベントから10秒経つと解除します。
