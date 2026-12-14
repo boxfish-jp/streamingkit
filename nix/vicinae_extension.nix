@@ -21,11 +21,11 @@ mkNodeApp {
     export HOME="$TMPDIR/home"
     mkdir -p "$HOME"
   '';
-  buildCommand = "turbo build --filter=streaming-kit-playback";
+  buildCommand = "turbo build --filter=audio-player";
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0
-    cp -a $HOME/.local/share/vicinae/extensions/streaming-kit-playback/. $out/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0/
+    mkdir -p $out/share/vicinae/extensions/vicinae-extension-audio-player-0
+    cp -a $HOME/.local/share/vicinae/extensions/audio-player/. $out/share/vicinae/extensions/vicinae-extension-audio-player-0/
     runHook postInstall
   '';
 }

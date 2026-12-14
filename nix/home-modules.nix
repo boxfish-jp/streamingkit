@@ -119,7 +119,7 @@
           enable = lib.mkOption {
             type = lib.types.bool;
             default = false;
-            description = "Vicinae拡張（再生君）をインストールする。";
+            description = "Vicinae拡張（Audio Player）をインストールする。";
           };
 
           package = lib.mkOption {
@@ -145,10 +145,10 @@
       config = lib.mkIf cfg.enable {
         home.packages = [ cfg.package ];
 
-        home.file.".local/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0" =
+        home.file.".local/share/vicinae/extensions/vicinae-extension-audio-player-0" =
           lib.mkIf cfg.vicinaeExtension.enable
             {
-              source = "${lib.getBin cfg.vicinaeExtension.package}/share/vicinae/extensions/vicinae-extension-streaming-kit-playback-0";
+              source = "${lib.getBin cfg.vicinaeExtension.package}/share/vicinae/extensions/vicinae-extension-audio-player-0";
             };
 
         systemd.user.services.${cfg.systemd.serviceName} = lib.mkIf cfg.systemd.enable {
