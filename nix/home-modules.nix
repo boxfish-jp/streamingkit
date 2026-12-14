@@ -14,8 +14,6 @@
 
       systemdExec =
         let
-          workDirExpanded =
-            if lib.hasPrefix "~" cfg.workDir then "%h${lib.removePrefix "~" cfg.workDir}" else cfg.workDir;
           obsArgs =
             lib.optionalString (!cfg.obs.enable) " --no-obs"
             + " --obs-url ${lib.escapeShellArg cfg.obs.url}"
@@ -36,7 +34,7 @@
             playbackStateFileExpanded != null
           ) " --playback-config ${lib.escapeShellArg playbackStateFileExpanded}";
         in
-        "${cliBin} run ${lib.escapeShellArg workDirExpanded} ${lib.escapeShellArg cfg.serverUrl}${obsArgs}${micArgs}${playbackArgs}";
+        "${cliBin} run ${lib.escapeShellArg cfg.serverUrl}${obsArgs}${micArgs}${playbackArgs}";
     in
     {
       options.programs.streaming-kit-cli = {
@@ -48,18 +46,11 @@
           description = "使用する streaming-kit-cli パッケージ。";
         };
 
-        workDir = lib.mkOption {
-          type = lib.types.str;
-          default = "~/dev";
-          example = "/home/user/projects/streaming";
-          description = "作業ディレクトリ（systemd 実行時の第1引数）。";
-        };
-
         serverUrl = lib.mkOption {
           type = lib.types.str;
           default = "http://192.168.68.11:8888";
           example = "http://localhost:8080";
-          description = "サーバーのURL（systemd 実行時の第2引数）。";
+          description = "サーバーのURL（systemd 実行時の第1引数）。";
         };
 
         obs = {

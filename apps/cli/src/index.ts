@@ -28,7 +28,6 @@ import { WatchPlaybackState } from "./playback/watch_state.js";
 import { VoiceNotifier } from "./voice_notification.js";
 import { DEFAULT_CHECK_DELAY_MS, WatchMicSignal } from "./watch_mic_signal.js";
 import { WatchMprisPlayer } from "./watch_mpris_player.js";
-import { WatchOrgFiles } from "./watch_org_files.js";
 import { WatchStreamStart } from "./watch_stream_start.js";
 
 const DEFAULT_OBS_URL = "ws://127.0.0.1:4455";
@@ -100,15 +99,10 @@ const main = async () => {
   let playbackRequest: PlaybackCommandRequest | null = null;
   const argv = await yargs(hideBin(process.argv))
     .command(
-      "run [dir] [url]",
-      "process directory",
+      "run [url]",
+      "サーバーに接続して再生と監視を開始する",
       (yargs) => {
         return yargs
-          .positional("dir", {
-            describe: "directory path to process",
-            type: "string",
-            demandOption: true,
-          })
           .positional("url", {
             describe: "server url",
             type: "string",
@@ -156,7 +150,6 @@ const main = async () => {
           });
       },
       (argv) => {
-        console.log(`Watching directory: ${argv.dir}`);
         console.log(`Server URL: ${argv.url}`);
       },
     )
@@ -286,7 +279,6 @@ const main = async () => {
   const voice = new VoiceNotifier((message) =>
     socketClient.emitMessage(message),
   );
-  const dir = (argv.dir as string).trim();
   const url = (argv.url as string).trim();
   const playbackStateWatcher = new WatchPlaybackState(
     resolvePlaybackStatePath(
@@ -391,22 +383,11 @@ const main = async () => {
   socketClient.setServerUrl(url);
   playbackSounds.startPing();
 
-  const orgWatcher = new WatchOrgFiles(dir);
-  orgWatcher.on("onChange", (oldFile, newFile) => {
-    console.log("ファイルが変更されました");
-    socketClient.emitMessage({
-      type: "todoChanged",
-      oldFile,
-      newFile,
-    });
-  });
   const spotifyWatcher = new WatchMprisPlayer();
   spotifyWatcher.on("onChange", (message) => {
     console.log(`再生中: ${message.title} / ${message.artist}`);
     socketClient.emitMessage(message);
   });
-
-  await orgWatcher.ready;
 
   const shutdown = async () => {
     playbackSounds.dispose();
@@ -418,7 +399,6 @@ const main = async () => {
     obsDesktopAudioMute?.dispose();
     obsStreamState?.dispose();
     await obsConnection?.dispose();
-    await orgWatcher.dispose();
     spotifyWatcher.dispose();
     socketClient.disconnect();
   };
