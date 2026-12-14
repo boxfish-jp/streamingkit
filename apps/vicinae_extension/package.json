@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
-  "name": "streaming-kit-playback",
-  "title": "再生君",
+  "name": "audio-player",
+  "title": "Audio Player",
   "description": "配信ツールの再生チャンネルを操作する",
   "categories": [
     "System"
@@ -13,7 +13,7 @@
   "commands": [
     {
       "name": "channels",
-      "title": "再生君",
+      "title": "Audio Player",
       "description": "チャンネルの音量・ミュート・出力先を設定する",
       "mode": "view"
     }

@@ -30,7 +30,7 @@ SPOTIFY_REFRESH_TOKEN=hogeToken
 docker compose -f docker-compose..yml up orchestrator hub
 ```
 
-### 3. 音声再生（CLI）とVicinae拡張（再生君）
+### 3. 音声再生（CLI）とVicinae拡張（Audio Player）
 
 #### CLI再生
 
@@ -58,7 +58,7 @@ cli playback set-device 0 <devicesのname>
 
 #### Vicinae拡張
 
-再生君はVicinae拡張です。ルート検索で「再生君」を開きます。
+Audio Player は Vicinae 拡張です。ルート検索で「Audio Player」を開きます。
 
 基本操作は次のとおりです。キーは拡張の設定で変更できます。
 

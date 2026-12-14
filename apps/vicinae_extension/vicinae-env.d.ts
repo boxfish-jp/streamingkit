@@ -34,13 +34,13 @@ type ExtensionPreferences = {
 declare type Preferences = ExtensionPreferences;
 
 declare namespace Preferences {
-  /** Command: 再生君 */
+  /** Command: Audio Player */
   export type Channels = Omit<ExtensionPreferences, never> & {};
 }
 
 declare namespace ToolPreferences {}
 
 declare namespace Arguments {
-  /** Command: 再生君 */
+  /** Command: Audio Player */
   export type Channels = {};
 }
